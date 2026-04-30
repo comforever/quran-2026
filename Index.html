@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="المصحف الشامل مع الترجمة والمعاني 2026 - تجربة قرآنية متكاملة تدعم القراءة والاستماع والبحث والتفسير مع واجهات إسلامية جمالية.">
+    <meta name="keywords" content="قرآن كريم, المصحف الشامل, استماع للقرآن, تفسير القرآن, أوقات الصلاة, أذكار">
+    <meta name="theme-color" content="#b8860b">
+
+    <!-- Open Graph / Meta Tags for Social Sharing -->
+    <meta property="og:title" content="المصحف الشامل مع الترجمة والمعاني 2026">
+    <meta property="og:description"
+        content="اقرأ واستمع للقرآن الكريم بأجمل القراءات مع ميزات التفسير والملاحظات والبحث المتطور.">
+    <meta property="og:image" content="splash.png">
+    <meta property="og:type" content="website">
+
+    <title>المصحف الشامل مع الترجمة والمعاني 2026</title>
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-theme="islamic" data-pattern="0">
+
+    <!-- شريط العنوان المخصص للويندوز -->
+    <div class="custom-title-bar">
+        <div class="title-bar-drag">
+            <img src="icon.png" class="title-bar-icon">
+            <span class="title-bar-text">المصحف الشامل مع الترجمة والمعاني 2026</span>
+        </div>
+        <div class="title-bar-controls">
+            <button class="title-btn minimize" onclick="window.electronAPI.minimize()" title="تصغير"><i class="fas fa-minus"></i></button>
+            <button class="title-btn maximize" onclick="window.electronAPI.maximize()" title="تكبير"><i class="fas fa-expand-alt"></i></button>
+            <button class="title-btn close" onclick="window.electronAPI.close()" title="إغلاق"><i class="fas fa-times"></i></button>
+        </div>
+    </div>
+
+
+
+    <div class="city-selector-overlay" id="citySelectorOverlay" onclick="closeCitySelector()">
+        <div class="city-selector-box" id="citySelectorBox" onclick="event.stopPropagation()">
+            <div
+                style="font-family:'Mirza',cursive; font-size:1.8rem; color:var(--primary); margin-bottom:20px; border-bottom:2px groove var(--border); padding-bottom:10px;">
+                <i class="fas fa-map-marker-alt"></i> اختر منطقتك
+            </div>
+            <input type="text" id="citySearchInput" placeholder="اكتب عن مدينتك أو منطقتك..."
+                style="width:100%; padding:10px; border-radius:10px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); margin-bottom:15px; text-align:center; font-family:'Tajawal';"
+                oninput="filterCities(this.value)">
+            <div class="city-list" id="cityListContainer"></div>
+            <button class="btn-3d" onclick="closeCitySelector()"
+                style="margin-top:15px; padding:10px 30px; border-radius:20px; font-weight:bold; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                    class="fas fa-times" style="margin-left:8px;"></i> إلغاء</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="reciterModal" onclick="if(event.target === this) closeModal('reciterModal')">
+        <div class="modal-box" style="max-width:600px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-microphone-alt"></i> اختيار القارئ</h3>
+                <button onclick="closeModal('reciterModal')"
+                    style="position:absolute; left:15px; background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px; text-shadow:none; z-index:2;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <!-- شريط البحث والتصفية المطور -->
+
+
+                <div class="reciter-grid" id="reciterGridContainer"
+                    style="display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:15px;"></div>
+                
+                <div id="reciterDetailsView" class="reciter-details-view" style="display:none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="downloadConfirmModal" style="z-index: 1000001;">
+        <div class="modal-box" style="max-width:400px; text-align:center;">
+            <div class="modal-header">
+                <h3>تأكيد تحميل المصحف</h3>
+                <button onclick="closeModal('downloadConfirmModal')" style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 25px;">
+                <i class="fas fa-file-audio fa-4x" style="color:var(--gold); margin-bottom:20px;"></i>
+                <div id="confirmReciterName" style="font-weight:bold; font-size:1.3rem; margin-bottom:15px; color:var(--primary);"></div>
+                <div style="background:var(--bg-body); padding:15px; border-radius:12px; border:1px solid var(--border); margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span>عدد الملفات:</span>
+                        <span id="confirmFileCount" style="font-weight:bold;">١١٤ ملف</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>الحجم التقديري:</span>
+                        <span id="confirmTotalSize" style="font-weight:bold; color:#e67e22;">...</span>
+                    </div>
+                </div>
+                <p style="font-size:0.95rem; line-height:1.6; color:var(--text-light);">هل أنت متأكد من رغبتك في تحميل المصحف كاملاً لهذا القارئ للعمل دون اتصال؟</p>
+            </div>
+            <div class="modal-footer" style="padding:20px; display:flex; gap:10px;">
+                <button id="startDownloadBtn" class="btn-3d" style="flex:1; padding:12px; border-radius:10px; background:#4CAF50; color:white; border:none; font-weight:bold;">تأكيد وبدء التحميل</button>
+                <button onclick="closeModal('downloadConfirmModal')" class="btn-3d" style="flex:1; padding:12px; border-radius:10px; background:var(--metallic-gradient); border:none;">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-overlay" id="downloadProgressModal" style="z-index: 1000002;">
+        <div class="modal-box" style="max-width:500px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-download"></i> جاري تحميل ملفات القارئ</h3>
+                <button onclick="closeModal('downloadProgressModal')" style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div id="downloadReciterName" style="font-weight:bold; font-size:1.2rem; margin-bottom:15px; text-align:center; color:var(--primary);"></div>
+                <div class="progress-container" style="height:12px; background:var(--bg-body); border-radius:10px; overflow:hidden; border:1px solid var(--border); margin-bottom:10px;">
+                    <div id="downloadProgressBar" style="width:0%; height:100%; background:var(--gold-gradient); transition:width 0.3s ease;"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:20px;">
+                    <span id="downloadStatusText">جاري التحضير...</span>
+                    <span id="downloadProgressPercent">0%</span>
+                </div>
+                <div id="downloadFileList" style="max-height:150px; overflow-y:auto; background:var(--bg-body); padding:10px; border-radius:8px; font-size:0.85rem; border:1px solid var(--border); direction:ltr;">
+                    <!-- سيتم إضافة أسماء الملفات هنا -->
+                </div>
+            </div>
+            <div class="modal-footer" style="padding:15px; border-top:1px solid var(--border); display:none;" id="downloadSummaryFooter">
+                <div id="downloadSummaryText" style="width:100%; text-align:center; margin-bottom:15px; font-weight:bold; color:#2e7d32;"></div>
+                <button onclick="closeModal('downloadProgressModal')" class="btn-3d" style="width:100%; padding:10px; border-radius:10px; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="resetConfirmModal" style="z-index: 1000003;">
+        <div class="modal-box" style="max-width:400px; text-align:center;">
+            <div class="modal-header">
+                <h3>تأكيد إعادة ضبط المصنع</h3>
+                <button onclick="closeModal('resetConfirmModal')" style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 25px;">
+                <i class="fas fa-exclamation-triangle fa-4x" style="color:#e53935; margin-bottom:20px;"></i>
+                <p style="font-weight:bold; margin-bottom:20px; font-size:1.2rem;">يرجى اختيار نوع إعادة الضبط:</p>
+                
+                <div style="display:flex; flex-direction:column; gap:15px;">
+                    <button onclick="performFactoryReset('full')" class="btn-3d" style="background:#e53935; color:white; padding:18px; border-radius:15px; border:none; font-weight:bold; font-size:1.05rem; cursor:pointer;">
+                        <i class="fas fa-full-reset" style="margin-left:8px;"></i> ضبط شامل (كل البيانات + الحالة الأولى)
+                    </button>
+                    <button onclick="performFactoryReset('colors')" class="btn-3d" style="background:var(--metallic-gradient); padding:18px; border-radius:15px; border:none; font-weight:bold; font-size:1.05rem; cursor:pointer;">
+                        <i class="fas fa-palette" style="margin-left:8px;"></i> إعادة ضبط الألوان والإطارات
+                    </button>
+                    <button onclick="performFactoryReset('audio')" class="btn-3d" style="background:#424242; color:white; padding:18px; border-radius:15px; border:none; font-weight:bold; font-size:1.05rem; cursor:pointer;">
+                        <i class="fas fa-volume-mute" style="margin-left:8px;"></i> حذف ملفات الصوت للقراء
+                    </button>
+                </div>
+                <p style="font-size:0.85rem; color:var(--text-light); margin-top:25px; line-height:1.6; border-top:1px solid var(--border); padding-top:15px;">
+                    * "ضبط شامل" سيمسح كل شيء ويعيد البرنامج جديداً.<br>
+                    * "الألوان والإطارات" سيعيد المظهر الافتراضي فقط.<br>
+                    * "ملفات الصوت" سيوفر مساحة تخزين الجهاز.
+                </p>
+            </div>
+            <div class="modal-footer" style="padding:15px; border-top:1px solid var(--border);">
+                <button onclick="closeModal('resetConfirmModal')" class="nav-btn" style="width:100%;">تراجع</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="exitAppModal" style="z-index: 1000010;">
+        <div class="modal-box islamic-modal-box" style="max-width:480px; text-align:center; overflow: hidden; position: relative;">
+            <div class="islamic-modal-header">
+                <div class="mihrab-shape"></div>
+                <h3 style="font-family:'Mirza', cursive; font-size:1.8rem; position:relative; z-index:2; color: var(--primary);">خروج من المصحف الشامل</h3>
+                <button onclick="closeModal('exitAppModal')" class="islamic-close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 30px 25px; position: relative; z-index: 2;">
+                <div class="exit-icon-container">
+                    <i class="fas fa-mosque fa-4x" style="color:var(--gold); filter: drop-shadow(0 0 10px rgba(212,175,55,0.4));"></i>
+                </div>
+                <p style="font-family:'Amiri', serif; font-size:1.5rem; color:var(--primary); margin: 20px 0 10px; font-weight: bold;">أستودعكم الله الذي لا تضيع ودائعه</p>
+                <p style="font-size:1.1rem; line-height:1.6; color:var(--text-main); margin-bottom:25px; font-family:'Tajawal';">هل تريد الخروج من البرنامج أم البقاء في الخلفية؟</p>
+                
+                <div class="islamic-btn-grid">
+                    <button onclick="closeModal('exitAppModal'); window.electronAPI.minimizeToTray()" class="islamic-btn primary">
+                        <i class="fas fa-eye-slash"></i>
+                        <span>البقاء في الخلفية (تنبيهات مفعلة)</span>
+                    </button>
+                    <button onclick="closeModal('exitAppModal'); window.electronAPI.actualQuit()" class="islamic-btn danger">
+                        <i class="fas fa-power-off"></i>
+                        <span>إغلاق البرنامج نهائياً</span>
+                    </button>
+                    <button onclick="closeModal('exitAppModal')" class="islamic-btn neutral">
+                        <span>العودة للمصحف</span>
+                    </button>
+                </div>
+            </div>
+            <div class="islamic-pattern-bg"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="genericConfirmModal" style="z-index: 1000005;">
+        <div class="modal-box islamic-modal-box" style="max-width:420px; text-align:center; overflow: hidden; position: relative;">
+            <div class="islamic-modal-header">
+                <div class="mihrab-shape"></div>
+                <h3 id="genericConfirmTitle" style="font-family:'Mirza', cursive; font-size:1.6rem; position:relative; z-index:2; color: var(--primary);">تأكيد</h3>
+                <button onclick="closeModal('genericConfirmModal')" class="islamic-close-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding: 25px; position: relative; z-index: 2;">
+                <i id="genericConfirmIcon" class="fas fa-question-circle fa-4x" style="color:var(--gold); margin-bottom:20px; filter: drop-shadow(0 0 10px rgba(212,175,55,0.4));"></i>
+                <p id="genericConfirmMessage" style="font-size:1.1rem; line-height:1.6; color:var(--text-main); margin-bottom:25px; font-family:'Tajawal';"></p>
+                <div style="display:flex; gap:12px;">
+                    <button id="genericConfirmBtn" class="islamic-btn primary" style="flex:1; padding: 12px; border-radius: 10px;">موافق</button>
+                    <button onclick="closeModal('genericConfirmModal')" class="islamic-btn neutral" style="flex:1; padding: 12px; border-radius: 10px;">إلغاء</button>
+                </div>
+            </div>
+            <div class="islamic-pattern-bg"></div>
+        </div>
+    </div>
+
+
+
+    <div class="modal-overlay" id="adhanModal" style="z-index: 10000;">
+        <div class="modal-box" style="max-width:550px; text-align:center;">
+            <div class="modal-header">
+                <h3 id="adhanModalTitle" style="font-size:1.6rem;">حان الآن موعد الأذان</h3>
+                <button onclick="stopAdhanAudio(); closeModal('adhanModal');"
+                    style="position:absolute; left:15px; background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="adhanModalBody"
+                style="font-family:'Amiri'; font-size:1.5rem; line-height:1.8; padding:30px; font-weight:bold;"></div>
+            <div class="modal-footer"
+                style="padding: 15px; border-top: 1px solid var(--border); display: flex; justify-content: center;">
+                <button onclick="stopAdhanAudio(); closeModal('adhanModal');" class="nav-btn"
+                    style="background: #e53935; color: white; width: auto; padding: 10px 40px; border-radius: 30px;">
+                    <i class="fas fa-volume-mute" style="margin-left: 10px;"></i> إيقاف الصوت وإغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="appointmentModal" onclick="if(event.target === this) closeModal('appointmentModal')">
+        <div class="modal-box" style="max-width:400px;">
+            <div class="modal-header">
+                <h3 id="appointmentModalTitle">إضافة موعد</h3>
+                <button onclick="closeModal('appointmentModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="date" id="apptDate"
+                    style="width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); font-family:'Tajawal',sans-serif;">
+                <input type="time" id="apptTime"
+                    style="width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); font-family:'Tajawal',sans-serif;">
+                <input type="text" id="apptDesc" placeholder="وصف الموعد..."
+                    style="width:100%; padding:12px; margin-bottom:20px; border-radius:10px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); font-family:'Tajawal',sans-serif;">
+                <button onclick="saveAppointment()" class="btn-3d"
+                    style="width:100%; padding:12px; border-radius:10px; font-family:'Tajawal',sans-serif; font-weight:bold; font-size:1.1rem; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                        class="fas fa-save" style="margin-left:8px;"></i> حفظ الموعد</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="calContextModal" onclick="if(event.target === this) hideCalContextMenu()">
+        <div class="modal-box" style="max-width:320px;">
+            <div class="modal-header">
+                <h3 id="calContextMenuTitle">خيارات الموعد</h3>
+                <button onclick="hideCalContextMenu()"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" style="padding:15px;">
+                <div class="context-menu-item" onclick="openAppointmentFromContext('add')"><i class="fas fa-plus"
+                        style="color:var(--primary)"></i> إضافة موعد</div>
+                <div class="context-menu-item" onclick="openAppointmentFromContext('edit')"><i class="fas fa-edit"
+                        style="color:var(--primary)"></i> تعديل موعد</div>
+                <div class="context-menu-item" style="border:none;" onclick="deleteAppointmentFromContext()"><i
+                        class="fas fa-trash" style="color:#e53935"></i> إزالة موعد</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="alarmOverlay" style="z-index: 999999; background: rgba(0,0,0,0.8);">
+        <div style="text-align:center; color:white; padding: 40px; width: 100%;">
+            <i class="fas fa-bell fa-5x pulse-active" style="color:var(--gold); margin-bottom:20px;"></i>
+            <h1
+                style="font-family:'Mirza',cursive; font-size:4rem; margin-bottom:20px; text-shadow:0 0 10px rgba(255,215,0,0.5);">
+                تذكير بموعد!</h1>
+            <h2 id="alarmDesc" style="font-family:'Tajawal',sans-serif; font-size:2rem; margin-bottom:10px;"></h2>
+            <h3 id="alarmTime"
+                style="font-family:'Orbitron',sans-serif; font-size:1.8rem; color:var(--gold); margin-bottom:40px; direction:ltr;">
+            </h3>
+            <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">
+                <button onclick="closeAlarm('done')"
+                    style="padding:15px 40px; font-size:1.5rem; font-family:'Tajawal'; font-weight:bold; border-radius:15px; background:#4CAF50; color:white; border:none; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i
+                        class="fas fa-check" style="margin-left:8px;"></i> تم</button>
+                <button onclick="closeAlarm('snooze')"
+                    style="padding:15px 40px; font-size:1.5rem; font-family:'Tajawal'; font-weight:bold; border-radius:15px; background:var(--gold-gradient); color:black; border:none; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i
+                        class="fas fa-clock" style="margin-left:8px;"></i> تأجيل</button>
+                <button onclick="closeAlarm('cancel')"
+                    style="padding:15px 40px; font-size:1.5rem; font-family:'Tajawal'; font-weight:bold; border-radius:15px; background:#f44336; color:white; border:none; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.3);"><i
+                        class="fas fa-ban" style="margin-left:8px;"></i> إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="contextModal" onclick="if(event.target === this) closeModal('contextModal')">
+        <div class="modal-box" style="max-width: 450px;">
+            <div class="modal-header">
+                <span id="contextMenuTitle">خيارات الآية</span>
+                <button class="close-btn" onclick="closeModal('contextModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="ayahDetailsInfo"
+                    style="text-align:center; margin-bottom:15px; font-family:'Tajawal', sans-serif;">
+                    <div style="font-weight:bold; color:var(--primary); font-size:1.1rem; margin-bottom:5px;"
+                        id="ayahFullMeta">...</div>
+                    <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;">
+                </div>
+                <div class="context-grid" id="contextGrid">
+                    <div class="context-card" onclick="copyAyahFromContext()">
+                        <i class="fas fa-copy"></i>
+                        <span id="copyBtnLabel">نسخ</span>
+                    </div>
+                    <div class="context-card" onclick="fetchAndShowExplanation('tafsir')">
+                        <i class="fas fa-book"></i>
+                        <span>تفسير</span>
+                    </div>
+                    <div class="context-card" onclick="fetchAndShowExplanation('words')">
+                        <i class="fas fa-language"></i>
+                        <span>معاني</span>
+                    </div>
+                    <div class="context-card" onclick="addNoteFromContext()">
+                        <i class="fas fa-sticky-note"></i>
+                        <span>ملاحظة</span>
+                    </div>
+                    <div class="context-card" onclick="toggleBookmarkFromContext()">
+                        <i class="fas fa-bookmark"></i>
+                        <span>علامة</span>
+                    </div>
+                    <div class="context-card" onclick="playOrStopAyah(currentContextAyah); hideContextMenu();">
+                        <i class="fas fa-play"></i>
+                        <span>تشغيل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tafsirModal" onclick="if(event.target === this) closeModal('tafsirModal')">
+        <div class="modal-box" style="max-width:700px;">
+            <div class="modal-header">
+                <h3 id="tafsirModalTitle">التفسير</h3>
+                <button onclick="closeModal('tafsirModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="tafsirModalBody" style="padding: 20px;"></div>
+        </div>
+    </div>
+
+    <div class="screensaver-overlay" id="screensaverOverlay" onclick="toggleScreensaver()">
+        <div class="ss-header">
+            <div class="ss-date" id="ssHijriDate">...</div>
+            <div class="ss-clock" id="ssClock">00:00</div>
+            <div class="ss-date" id="ssGregDate">...</div>
+        </div>
+        <div class="ss-content">
+            <div class="ss-ayah-text" id="ssAyahText">...</div>
+            <div style="font-size:1.2rem; margin-top:15px; color:#aaa;" id="ssAyahRef"></div>
+            <div
+                style="width:80%; height:2px; margin:40px auto; background:radial-gradient(ellipse at center,rgba(255,255,255,0.3) 0%,transparent 80%);">
+            </div>
+            <div class="ss-hadith-text" id="ssHadithText">...</div>
+        </div>
+        <div class="ss-footer">
+            <div id="ssPrayers" class="ss-prayers-container"></div>
+            <div class="ss-separator" id="ssSeparator" style="display:none;"></div>
+            <div id="ssAppointments" class="ss-appointments-marquee"></div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="header-content">
+            <!-- قائمة المصحف -->
+            <div class="header-dropdown">
+                <button class="nav-btn dropdown-toggle">
+                    <i class="fas fa-book-quran"></i>
+                    <span>المصحف</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" onclick="toggleIndexModal()">
+                        <i class="fas fa-list-ul"></i>
+                        <span>الفهرس</span>
+                    </button>
+                    <button class="dropdown-item" onclick="toggleModal('searchModal')">
+                        <i class="fas fa-search"></i>
+                        <span>البحث</span>
+                    </button>
+                    <button class="dropdown-item" onclick="goToPinned()">
+                        <i class="fas fa-location-arrow"></i>
+                        <span>المثبت</span>
+                    </button>
+                    <button class="dropdown-item" onclick="printCurrentContext()">
+                        <i class="fas fa-print"></i>
+                        <span>طباعة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة تخصيص -->
+            <div class="header-dropdown">
+                <button class="nav-btn dropdown-toggle">
+                    <i class="fas fa-pen-nib"></i>
+                    <span>تخصيص</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" onclick="toggleNotesList()">
+                        <i class="fas fa-sticky-note"></i>
+                        <span>الملاحظات</span>
+                        <span class="badge" id="notesBadge" style="display:none;">0</span>
+                    </button>
+                    <button class="dropdown-item" onclick="toggleBookmarksList()">
+                        <i class="fas fa-bookmark"></i>
+                        <span>العلامات</span>
+                        <span class="badge" id="bookmarksBadge" style="display:none;">0</span>
+                    </button>
+                    <button class="dropdown-item" onclick="toggleScreensaver()">
+                        <i class="fas fa-tv"></i>
+                        <span>توقف</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة النظام -->
+            <div class="header-dropdown">
+                <button class="nav-btn dropdown-toggle">
+                    <i class="fas fa-cog"></i>
+                    <span>النظام</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu">
+                    <button class="dropdown-item" onclick="toggleModal('settingsModal')">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>الإعدادات</span>
+                    </button>
+                    <button class="dropdown-item" onclick="toggleModal('helpModal')">
+                        <i class="fas fa-question-circle"></i>
+                        <span>المساعدة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- مشغل صوتي متقدم في الشريط العلوي (مدمج مع صورة القارئ) -->
+            <div class="header-player-mini">
+                <div class="mini-player-row">
+                    <!-- صورة القارئ مدمجة في الشريط -->
+                    <div class="header-reciter-photo-mini" id="headerReciterPhotoMini"
+                        onclick="toggleModal('reciterModal')" title="تغيير القارئ"></div>
+
+                    <button class="p-btn" id="headerRepeatBtn" onclick="toggleRepeat()" title="وضع التكرار">
+                        <i class="fas fa-infinity"></i>
+                        <span class="repeat-badge" style="display:none;">1</span>
+                    </button>
+                    <button class="p-btn" onclick="prevAyah()" title="السابق"><i
+                            class="fas fa-step-forward"></i></button>
+                    <button class="p-btn main" id="headerPlayBtn" onclick="togglePlay()" title="تشغيل/إيقاف"><i
+                            class="fas fa-play"></i></button>
+                    <button class="p-btn" onclick="nextAyah()" title="التالي"><i
+                            class="fas fa-step-backward"></i></button>
+
+                    <div class="header-volume-ctrl">
+                        <button class="p-btn" title="مستوى الصوت"><i class="fas fa-volume-up"></i></button>
+                        <input type="range" id="headerVolumeSlider" min="0" max="100" value="100"
+                            oninput="audio.volume = this.value/100" class="mini-vol-slider">
+                    </div>
+                </div>
+            </div>
+
+            <button id="quizButton" class="nav-btn" onclick="startKnowledgeGame()">
+                <i class="fas fa-trophy"></i>
+                <span>أختبر معلوماتك</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- شريط الصوت السفلي المدمج -->
+    <div id="fixedAudioBar" class="fixed-audio-bar" style="display: none;">
+        <div class="audio-bar-container">
+            <div class="audio-reciter-btn" onclick="toggleModal('reciterModal')" title="تغيير القارئ">
+                <img id="audioBarReciterImg" src="" alt="">
+                <span id="audioBarReciterName">...</span>
+            </div>
+
+            <div class="audio-main-controls">
+                <button class="a-btn" id="audioBarRepeatBtn" onclick="toggleRepeat()" title="تكرار الآية">
+                    <i class="fas fa-retweet"></i>
+                    <span class="repeat-badge" id="audioBarRepeatBadge" style="display:none;">1</span>
+                </button>
+                <button class="a-btn" onclick="prevAyah()" title="الآية السابقة"><i
+                        class="fas fa-step-forward"></i></button>
+                <button class="a-btn main" id="audioBarPlayBtn" onclick="togglePlay()"><i
+                        class="fas fa-play"></i></button>
+                <button class="a-btn" onclick="nextAyah()" title="الآية التالية"><i
+                        class="fas fa-step-backward"></i></button>
+                <button class="a-btn" id="audioBarAutoBtn" onclick="toggleAutoPlayAll()" title="تشغيل تلقائي"><i
+                        class="fas fa-infinity"></i></button>
+            </div>
+
+            <div class="audio-bar-info">
+                <span id="audioBarSurahInfo">...</span>
+                <button id="audioBarPosBtn" class="audio-bar-toggle-pos" onclick="toggleAudioBarPosition()"
+                    title="تحريك المشغل"><i class="fas fa-chevron-up"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="side-tab side-tab-right" onclick="toggleSidebar('right')" id="rightTabIcon" title="الشريط الأيمن">&lt;
+    </div>
+    <div class="side-tab side-tab-left" onclick="toggleSidebar('left')" id="leftTabIcon" title="الشريط الأيسر">&gt;
+    </div>
+
+    <div class="layout-container">
+        <div class="sidebar-modal-overlay" id="sidebarOverlay" onclick="closeAllSidebars()"></div>
+        <aside class="sidebar right-sidebar" id="rightSidebar" onclick="event.stopPropagation()">
+            <button class="pin-btn pin-btn-right" id="rightPinBtn" onclick="togglePin('right')" title="تثبيت الشريط"><i
+                    class="fas fa-thumbtack"></i></button>
+            <button class="sidebar-close-btn" onclick="closeSidebar('right')" title="إغلاق">×</button>
+            <div class="sidebar-box">
+                <div class="sidebar-clock" id="clock"
+                    style="font-family:'Orbitron'; font-size:2.2rem; font-weight:bold; color:var(--primary); text-align:center; padding:8px; direction:ltr; text-shadow:inset 1px 1px 2px rgba(0,0,0,0.2);">
+                    00:00</div>
+                <div style="border:0; height:2px; background:var(--border); margin:6px 0; border-radius:1px;"></div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div
+                        style="flex:1; text-align:center; padding:8px; border-radius:8px; box-shadow:var(--inset-shadow); background:var(--bg-body);">
+                        <div id="hijriDateText" style="font-family:'Amiri'; font-weight:bold; color:var(--primary);">...
+                        </div>
+                        <div id="hijriDateNum" style="font-size:1rem; color:var(--text-light);">...</div>
+                    </div>
+                    <div
+                        style="flex:1; text-align:center; padding:8px; border-radius:8px; box-shadow:var(--inset-shadow); background:var(--bg-body);">
+                        <div id="gregDateText" style="font-family:'Amiri'; font-weight:bold; color:var(--primary);">...
+                        </div>
+                        <div id="gregDateNum" style="font-size:1rem; color:var(--text-light);">...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="sidebar-box" onclick="toggleCitySelector()" style="cursor:pointer;" title="تغيير المدينة">
+                <h3 class="sidebar-title"><i class="fas fa-map-marker-alt"></i> مواقيت الصلاة - <span
+                        id="currentCityName">المدينة المنورة</span></h3>
+                <div id="prayerTimesList" style="text-align:center; padding:10px;"><i
+                        class="fas fa-hourglass-half hourglass-anim"></i> جاري التحميل...</div>
+            </div>
+            <div class="sidebar-box">
+                <h3 class="sidebar-title"><i class="fas fa-book-open"></i> حديث شريف</h3>
+                <div
+                    style="box-shadow:var(--inset-shadow); background:var(--bg-body); padding:15px; border-radius:8px;">
+                    <div id="hadithText"
+                        style="font-family:'Amiri'; font-size:1.1rem; line-height:1.8; text-align:justify;">جاري تحميل
+                        الحديث...</div>
+                    <div id="hadithSource"
+                        style="font-size:0.85rem; color:var(--text-light); margin-top:10px; border-top:2px groove var(--border); padding-top:5px; font-weight:bold;">
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <aside class="expanded-sidebar right-ex-sidebar" id="expandedAyahSidebar">
+            <div class="ex-ayah-list" id="exAyahList"></div>
+        </aside>
+
+        <main class="quran-view" id="quranView" onclick="closeAllSidebars()">
+            <div class="islamic-frame frame-style-1" id="quranFrame">
+                <button class="frame-top-btn change-frame-btn" onclick="cycleFrameStyle(event)"
+                    title="تغيير الإطار (الإطار 1)"><i class="fas fa-palette"></i><span class="btn-label"
+                        id="frameNumberLabel">الإطار 1</span></button>
+                <button class="frame-top-btn expand-view-btn" onclick="toggleExpandView()" title="توسيع"><i
+                        class="fas fa-expand-arrows-alt"></i><span class="btn-label">توسيع</span></button>
+                <button class="frame-top-btn go-pinned-btn" onclick="goToPinned()" title="للمثبت"><i
+                        class="fas fa-thumbtack"></i><span class="btn-label">للمثبت</span></button>
+                <button class="frame-top-btn memorize-view-btn" onclick="toggleMemorizationMode()"
+                    title="وضع التحفيظ"><i class="fas fa-brain"></i><span class="btn-label">تحفيظ</span></button>
+                <div id="quranContent">
+                    <div class="loading-center">
+                        <i class="fas fa-hourglass-half fa-3x hourglass-anim"></i>
+                        <h3 class="engraved-text"
+                            style="margin-top:20px; font-family:'Mirza',cursive; font-size:1.5rem;">جاري تحميل المصحف...
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="expanded-sidebar left-ex-sidebar" id="expandedSurahSidebar">
+            <div class="ex-surah-list" id="exSurahList"></div>
+        </aside>
+
+        <aside class="sidebar left-sidebar" id="leftSidebar" onclick="event.stopPropagation()">
+            <button class="pin-btn pin-btn-left" id="leftPinBtn" onclick="togglePin('left')" title="تثبيت الشريط"
+                aria-label="تثبيت الشريط الجانبي الأيسر"><i class="fas fa-thumbtack"></i></button>
+            <button class="sidebar-close-btn" onclick="closeSidebar('left')" title="إغلاق"
+                aria-label="إغلاق الشريط الجانبي الأيسر">×</button>
+            <div class="sidebar-box">
+                <div class="cal-header"><span id="calMonth"></span><span id="calYear"></span></div>
+                <div class="cal-grid" style="margin-bottom:8px; font-weight:bold; color:var(--primary);">
+                    <div>س</div>
+                    <div>ح</div>
+                    <div>ن</div>
+                    <div>ث</div>
+                    <div>ر</div>
+                    <div>خ</div>
+                    <div>ج</div>
+                </div>
+                <div class="cal-grid" id="calDaysBody"></div>
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:2px groove var(--border);">
+                    <button class="btn-3d" onclick="changeCalMonth(-1)"
+                        style="width:32px;height:32px;border-radius:50%;cursor:pointer;padding:0;background:var(--metallic-gradient);border:none;box-shadow:var(--button-shadow);"><i
+                            class="fas fa-chevron-right"></i></button>
+                    <button class="btn-3d" onclick="toggleCalMode()" id="calTypeBtn"
+                        style="padding:4px 15px; border-radius:12px; font-weight:bold; cursor:pointer; background:var(--metallic-gradient);border:none;box-shadow:var(--button-shadow);"><i
+                            class="fas fa-calendar" style="margin-left:6px;"></i> ميلادي</button>
+                    <button class="btn-3d" onclick="changeCalMonth(1)"
+                        style="width:32px;height:32px;border-radius:50%;cursor:pointer;padding:0;background:var(--metallic-gradient);border:none;box-shadow:var(--button-shadow);"><i
+                            class="fas fa-chevron-left"></i></button>
+                </div>
+            </div>
+            <div class="sidebar-box">
+                <h3 class="sidebar-title">المناسبات الدينية</h3>
+                <div id="religiousEventsContainer">
+                    <div class="event-list" id="eventsList"></div>
+                    <div id="eventVersesPanel" style="display:none;">
+                        <div id="eventVersesContent"
+                            style="margin-top:10px; padding:12px; box-shadow:var(--inset-shadow); background:var(--bg-body); border-radius:8px;">
+                        </div>
+                        <button class="btn-3d" onclick="showEventsList()"
+                            style="width:100%; margin-top:10px; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                                class="fas fa-arrow-left" style="margin-left:8px;"></i> العودة للمناسبات</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="fixed-bottom-bar">
+        <button class="b-btn side-modal-btn" id="mosqueBtn" onclick="toggleSidebar('right')" title="الشريط الأيمن"
+            aria-label="فتح شريط الخدمات الأيمن"><i class="fas fa-mosque"></i></button>
+        <div class="b-btn-container" onclick="loadSurah(Math.max(1, currentSurahId - 1))">
+            <button class="b-btn" id="prevSurahBtn" title="السورة السابقة" aria-label="الانتقال للسورة السابقة"><i
+                    class="fas fa-step-forward"></i></button>
+            <span class="surah-nav-name engraved-text" id="prevSurahName">السابقة</span>
+        </div>
+        <button class="b-btn" onclick="pageScroll(1)" title="تمرير لأسفل" aria-label="نمرير الصفحة للأسفل"><i
+                class="fas fa-chevron-down"></i></button>
+        <button class="b-btn main-b-btn" id="autoPlayAllBtn" title="تشغيل تلقائي" aria-label="تشغيل السورة تلقائياً">
+            <i class="fas fa-infinity"></i><span class="btn-desc-inline">ضغطة: سورة | مطول: ختمة</span>
+        </button>
+        <button class="b-btn" onclick="pageScroll(-1)" title="تمرير لأعلى" aria-label="تمرير الصفحة للأعلى"><i
+                class="fas fa-chevron-up"></i></button>
+        <div class="b-btn-container" onclick="loadSurah(Math.min(114, currentSurahId + 1))">
+            <span class="surah-nav-name engraved-text" id="nextSurahName">التالية</span>
+            <button class="b-btn" id="nextSurahBtn" title="السورة التالية" aria-label="الانتقال للسورة التالية"><i
+                    class="fas fa-step-backward"></i></button>
+        </div>
+        <button class="b-btn side-modal-btn" id="calendarBtn" onclick="toggleSidebar('left')" title="الشريط الأيسر"
+            aria-label="فتح شريط التقويم الأيسر"><i class="fas fa-calendar-alt"></i></button>
+    </div>
+
+    <div class="modal-overlay" id="helpModal" onclick="if(event.target === this) closeModal('helpModal')">
+        <div class="modal-box" style="max-width:850px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-question-circle"></i> المساعدة</h3>
+                <div>
+                    <button id="helpBackBtn" onclick="showHelpHome()"
+                        style="background:none;border:none;color:inherit;font-size:1.2rem;cursor:pointer; padding:0 10px; display:none;"
+                        title="رجوع"><i class="fas fa-arrow-right"></i></button>
+                    <button onclick="closeModal('helpModal')"
+                        style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                            class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="helpHomeGrid" class="help-grid">
+                    <div class="help-card" onclick="showHelpDetail('reading')">
+                        <div class="help-card-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="help-card-title">القراءة والتصفح</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('audio')">
+                        <div class="help-card-icon"><i class="fas fa-headphones"></i></div>
+                        <div class="help-card-title">المشغل الصوتي</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('search')">
+                        <div class="help-card-icon"><i class="fas fa-search"></i></div>
+                        <div class="help-card-title">البحث المتقدم</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('encyclopedia')">
+                        <div class="help-card-icon"><i class="fas fa-layer-group"></i></div>
+                        <div class="help-card-title">الموسوعة والخدمات</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('settings')">
+                        <div class="help-card-icon"><i class="fas fa-sliders-h"></i></div>
+                        <div class="help-card-title">إعدادات المظهر</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('offline')">
+                        <div class="help-card-icon"><i class="fas fa-download"></i></div>
+                        <div class="help-card-title">العمل دون اتصال</div>
+                    </div>
+                    <div class="help-card" onclick="showHelpDetail('shortcuts')">
+                        <div class="help-card-icon"><i class="fas fa-keyboard"></i></div>
+                        <div class="help-card-title">اختصارات</div>
+                    </div>
+                </div>
+                <div id="helpDetail" style="display:none;">
+                    <div id="helpDetailContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الأذان والإقامة -->
+    <div class="modal-overlay" id="adhanModal" onclick="if(event.target === this) closeModal('adhanModal')">
+        <div class="modal-box" style="max-width:500px;">
+            <div class="modal-header">
+                <h3 id="adhanModalTitle">تنبيه الصلاة</h3>
+                <button onclick="closeModal('adhanModal'); stopAdhanAudio();"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="adhanModalBody"
+                        style="text-align:center; font-family:'Amiri'; font-size:1.6rem; line-height:1.8; color:var(--secondary);">
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="settingsModal" onclick="if(event.target === this) closeModal('settingsModal')">
+        <div class="modal-box" style="max-width:850px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> الإعدادات</h3>
+                <button onclick="closeModal('settingsModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-grid">
+                    <div class="settings-card" style="grid-column: 1 / -1;">
+                        <div class="settings-card-title"><i class="fas fa-sliders-h"></i> إعدادات العرض والخط</div>
+
+                        <div class="pattern-preview"
+                            style="height: 120px; display: flex; align-items: center; justify-content: center; background: var(--bg-body); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--inset-shadow); position: relative; z-index: 1;">
+                            <div id="fontPreviewText"
+                                style="white-space: nowrap; color: var(--text-main); transition: font-size 0.3s, font-family 0.3s; direction:rtl; position: relative; z-index: 2;">
+                                بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ <span id="previewBracketRight"
+                                    style="color:var(--ayah-bracket-color); font-weight:normal;">﴿</span>١<span
+                                    id="previewBracketLeft"
+                                    style="color:var(--ayah-bracket-color); font-weight:normal;">﴾</span>
+                            </div>
+                        </div>
+
+                    <div class="settings-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                        <!-- العرض والخط -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-font"></i> العرض والخط</div>
+                            <div class="btn-group">
+                                <button class="dropdown-btn" onclick="changeFontSize(0.1)" title="تكبير"><i class="fas fa-plus"></i></button>
+                                <button class="dropdown-btn wide" onclick="cycleFont()" id="fontNameBtn" style="flex:1;">
+                                    <span id="currentFontLabel">الأميري</span>
+                                </button>
+                                <button class="dropdown-btn" onclick="changeFontSize(-0.1)" title="تصغير"><i class="fas fa-minus"></i></button>
+                            </div>
+                            <div id="fontPreview" style="padding:15px; background:var(--bg-body); border-radius:12px; text-align:center; font-family:var(--quran-font); font-size:1.2rem; border:1px solid var(--border); box-shadow:var(--inset-shadow);">
+                                ﴿ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ﴾
+                            </div>
+                        </div>
+
+                        <!-- المظهر والألوان -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-palette"></i> المظهر والألوان</div>
+                            <div class="btn-group">
+                                <button class="dropdown-btn wide special" onclick="cycleTheme()" title="تبديل الثيم">
+                                    <i class="fas fa-magic"></i> <span>تغيير الألوان</span>
+                                </button>
+                                <button class="dropdown-btn wide" onclick="toggleInvert()" id="invertBtn" title="عكس الألوان">
+                                    <i class="fas fa-adjust"></i> <span>عكس الألوان</span>
+                                </button>
+                            </div>
+                            <div class="btn-group">
+                                <button class="dropdown-btn wide special" onclick="cyclePattern()" title="تغيير النقش">
+                                    <i class="fas fa-gem"></i> <span>تغيير النقوش الفنية</span>
+                                </button>
+                                <button class="dropdown-btn small" onclick="toggleEyeProtection()" title="حماية البصر"><i class="fas fa-eye"></i></button>
+                                <button id="shapeBtnIcon" class="dropdown-btn small" onclick="cycleAyahShape()">
+                                    <span style="font-family:'Amiri';">﴿ ١ ﴾</span>
+                                    <span>الأقواس</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- الإشعارات والتنبيهات -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-bell"></i> الإشعارات والتنبيهات</div>
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <label class="toggle-switch">
+                                    <span class="toggle-label">تنبيهات الصلاة والأذان</span>
+                                    <input type="checkbox" id="prayerAlertsToggle" onchange="updateAlertSettings()">
+                                    <span class="slider"></span>
+                                </label>
+                                <label class="toggle-switch">
+                                    <span class="toggle-label">تنبيهات المواعيد والمنبه</span>
+                                    <input type="checkbox" id="alarmToggle" onchange="updateAlertSettings()">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- إعدادات الويدجت -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-desktop"></i> إعدادات الويدجت</div>
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <label class="toggle-switch">
+                                    <span class="toggle-label">ويدجت أوقات الصلاة (يمين)</span>
+                                    <input type="checkbox" id="rightWidgetCheck" onchange="if(window.electronAPI) window.electronAPI.toggleWidget('right', this.checked)">
+                                    <span class="slider"></span>
+                                </label>
+                                <label class="toggle-switch">
+                                    <span class="toggle-label">ويدجت التقويم (يسار)</span>
+                                    <input type="checkbox" id="leftWidgetCheck" onchange="if(window.electronAPI) window.electronAPI.toggleWidget('left', this.checked)">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- خيارات متقدمة -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-tools"></i> خيارات متقدمة</div>
+                            <label class="toggle-switch">
+                                <span class="toggle-label">إخفاء الشريط الصوتي</span>
+                                <input type="checkbox" id="hideAudioBarCheck" onchange="toggleAudioBarVisibility(this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <!-- النظام -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-history"></i> النظام</div>
+                            <div class="btn-group">
+                                <button class="dropdown-btn wide" onclick="toggleModal('aboutModal')">
+                                    <i class="fas fa-info-circle"></i> <span>حول البرنامج</span>
+                                </button>
+                                <button class="dropdown-btn wide" onclick="resetSettings()" style="color: #e53935;">
+                                    <i class="fas fa-undo"></i> <span>ضبط المصنع</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- إعدادات مؤشر الماوس -->
+                        <div class="settings-card">
+                            <div class="settings-card-title"><i class="fas fa-mouse-pointer"></i> مؤشر الماوس</div>
+                            <div class="btn-group" style="margin-bottom: 10px;">
+                                <button class="dropdown-btn wide" onclick="cycleCursorType()" id="cursorTypeBtn">
+                                    <i class="fas fa-shapes"></i> <span>تغيير الشكل</span>
+                                </button>
+                                <div style="display:flex; gap:10px; align-items:center;">
+                                    <input type="color" id="cursorColorInput" value="#D4AF37" oninput="updateCursorColor(this.value)" style="width:35px; height:35px; border:none; border-radius:8px; cursor:pointer; padding:0; background:none;">
+                                </div>
+                            </div>
+                            <div class="btn-group">
+                                <button class="dropdown-btn" style="flex:1" onclick="changeCursorSize(2)" title="تكبير المؤشر"><i class="fas fa-search-plus"></i> تكبير</button>
+                                <button class="dropdown-btn" style="flex:1" onclick="changeCursorSize(-2)" title="تصغير المؤشر"><i class="fas fa-search-minus"></i> تصغير</button>
+                            </div>
+                            <div style="text-align:center; font-size:0.8rem; opacity:0.6;">تخصيص كامل لشكل ولون وحجم المؤشر</div>
+                        </div>
+                    </div>
+
+                    <!-- التحكم المتقدم في الألوان -->
+                    <div class="settings-color-tuning" style="margin-top:30px; padding:20px; background:var(--bg-body); border-radius:24px; border:1px solid var(--border); box-shadow:var(--inset-shadow);">
+                        <div style="font-weight:bold; color:var(--primary); margin-bottom:20px; text-align:center; font-family:'Mirza'; font-size:1.3rem;">
+                            <i class="fas fa-sliders-h"></i> تحكم متقدم في الألوان والإضاءة
+                        </div>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:20px;">
+                            <div class="settings-color-row">
+                                <div class="settings-color-label">الإضاءة: <span id="brightnessValue" class="settings-color-value">100%</span></div>
+                                <input type="range" id="brightnessSlider" min="0.5" max="1.5" step="0.05" value="1" oninput="updateColorControl('brightness', this.value)">
+                            </div>
+                            <div class="settings-color-row">
+                                <div class="settings-color-label">التباين: <span id="contrastValue" class="settings-color-value">100%</span></div>
+                                <input type="range" id="contrastSlider" min="0.5" max="1.5" step="0.05" value="1" oninput="updateColorControl('contrast', this.value)">
+                            </div>
+                            <div class="settings-color-row">
+                                <div class="settings-color-label">التشبع: <span id="saturationValue" class="settings-color-value">100%</span></div>
+                                <input type="range" id="saturationSlider" min="0" max="2" step="0.1" value="1" oninput="updateColorControl('saturation', this.value)">
+                            </div>
+                            <div class="settings-color-row">
+                                <div class="settings-color-label">الألوان: <span id="hueValue" class="settings-color-value">0°</span></div>
+                                <input type="range" id="hueSlider" min="0" max="360" step="1" value="0" oninput="updateColorControl('hue', this.value)">
+                            </div>
+                        </div>
+                        <div style="text-align:center; margin-top:20px;">
+                            <button class="dropdown-btn" onclick="resetColorControls()" style="padding: 8px 20px; border-radius: 20px; font-weight: bold; background: rgba(229, 57, 53, 0.1); color: #e53935; border: 1px solid #e53935;">
+                                <i class="fas fa-undo"></i> إعادة الافتراضيات
+                            </button>
+                        </div>
+                        <div style="text-align:center; font-size:0.75rem; opacity:0.5; margin-top:20px; font-weight:bold;">
+                            المصحف الشامل ٢٠٢٦ © الإصدار ١.٠
+                        </div>
+                    </div>
+
+
+                </div>
+                    
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="modal-overlay" id="searchModal" onclick="if(event.target === this) closeModal('searchModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-search"></i> بحث شامل ومتقدم</h3>
+                <button onclick="closeModal('searchModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="searchInput" placeholder="اكتب كلمة للبحث (يتم استبعاد البسملة تلقائياً)..."
+                    style="width:100%; padding:15px; font-size:1.1rem; text-align:center; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); border-radius:30px; margin-bottom:15px; font-family:'Tajawal';">
+                <div
+                    style="margin-bottom:15px; display:flex; gap:10px; flex-direction:column; padding:15px; box-shadow:var(--inset-shadow); background:var(--bg-body); border-radius:12px;">
+                    <div style="display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+                        <span
+                            style="font-weight:bold; color:var(--primary); font-family:'Mirza',cursive; font-size:1.1rem;"><i
+                                class="fas fa-filter"></i> نوع التطابق:</span>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="radio"
+                                name="match" value="exact" checked> <b>متصل</b></label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="radio"
+                                name="match" value="scattered"> <b>منفصل</b></label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="radio"
+                                name="match" value="strict"> <b>مطابق</b></label>
+                    </div>
+                    <div style="height:2px; background:var(--border); width:100%; margin:5px 0; border-radius:1px;">
+                    </div>
+                    <div style="display:flex; gap:15px; align-items:center; flex-wrap:wrap;">
+                        <span
+                            style="font-weight:bold; color:var(--primary); font-family:'Mirza',cursive; font-size:1.1rem;"><i
+                                class="fas fa-map-marker-alt"></i> مكان الكلمة:</span>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="checkbox"
+                                id="posStart"> بداية الآية</label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="checkbox"
+                                id="posMiddle"> وسط الآية</label>
+                        <label style="cursor:pointer; display:flex; align-items:center; gap:6px;"><input type="checkbox"
+                                id="posEnd"> نهاية الآية</label>
+                    </div>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="executeSearch()" class="btn-3d"
+                        style="flex:1; padding:12px; border-radius:12px; font-weight:bold; font-size:1rem; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                            class="fas fa-search"></i> بحث الآن</button>
+                    <button onclick="printSearchResults()" class="btn-3d"
+                        style="padding:12px; border-radius:12px; font-weight:bold; font-size:1rem; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                            class="fas fa-print" style="margin-left:6px;"></i> طباعة</button>
+                    <button onclick="closeModal('searchModal')" class="btn-3d"
+                        style="padding:12px; color:#e53935; border-radius:12px; font-weight:bold; font-size:1rem; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                            class="fas fa-times"></i> إغلاق</button>
+                </div>
+                <div id="searchResults"
+                    style="margin-top:20px; max-height:350px; overflow-y:auto; border-radius:12px; padding:5px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="frameGalleryModal"
+        onclick="if(event.target === this) closeModal('frameGalleryModal')">
+        <div class="modal-box" style="max-width:720px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-palette"></i> معرض الإطارات</h3>
+                <button onclick="closeModal('frameGalleryModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="frameGalleryGrid" class="frame-gallery-grid"></div>
+                <div style="text-align:center; color:var(--text-light); font-size:0.9rem; margin-top:10px;">انقر على أي
+                    إطار لتطبيقه</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="indexModal" onclick="if(event.target === this) closeModal('indexModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="indexModalTitle">الفهرس</h3>
+                <button onclick="closeModal('indexModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <div class="index-main-tabs" id="indexMainTabs">
+                    <button class="tab-btn active" onclick="setIndexView('surah')"><i class="fas fa-book-open"></i>
+                        السور</button>
+                    <button class="tab-btn" onclick="setIndexView('juz')"><i class="fas fa-bookmark"></i>
+                        الأجزاء</button>
+                    <button class="tab-btn" onclick="setIndexView('hizb')"><i class="fas fa-star-and-crescent"></i>
+                        الأحزاب</button>
+                    <button class="tab-btn" onclick="setIndexView('encyclopedia')"><i class="fas fa-layer-group"></i>
+                        الموسوعة</button>
+
+
+                </div>
+
+                <div id="surahControls">
+                    <div style="margin-bottom:15px; position:relative;">
+                        <input type="text" id="indexSearchInput" placeholder="بحث باسم السورة أو الرقم..."
+                            oninput="filterSurahGrid(this.value)"
+                            style="width:100%; padding:12px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); border-radius:20px; font-family:'Tajawal'; text-align:center;">
+                        <button onclick="startVoiceSearch()" title="البحث الصوتي" style="position:absolute; left:15px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--primary); cursor:pointer; font-size:1.2rem; transition: transform 0.3s;"><i class="fas fa-microphone"></i></button>
+                    </div>
+                    <div class="index-tabs" id="indexTabs">
+                        <button class="tab-btn active" onclick="setIndexFilter('all')">الكل</button>
+                        <button class="tab-btn" onclick="setIndexFilter('M')">مكية</button>
+                        <button class="tab-btn" onclick="setIndexFilter('D')">مدنية</button>
+                    </div>
+                </div>
+
+                <div class="surah-grid" id="surahGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="servicesModal" onclick="if(event.target === this) closeModal('servicesModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-layer-group"></i> موسوعة الآيات والخدمات</h3>
+                <button onclick="closeModal('servicesModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="services-grid-container" id="servicesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+            <!-- نافذة اللعبة القرآنية (أختبر معلوماتك) -->
+    <div class="modal-overlay" id="quranGameModal" style="z-index: 1000000; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);">
+      <div class="modal-box game-modal-box" style="max-width: 650px; background: var(--bg-body); border: 2px solid var(--primary); box-shadow: 0 15px 50px rgba(0,0,0,0.3); border-radius: 20px; overflow: hidden; position: relative;">
+        <div class="modal-header">
+          <h3 style="color: #000; font-family: 'Mirza', cursive; font-size: 1.8rem; margin: 0; font-weight: bold;"><i class="fas fa-trophy" style="margin-left: 10px;"></i> أختبر معلوماتك</h3>
+          <button onclick="confirmExitGame()" style="background: rgba(0,0,0,0.1); border:none; color:#000; font-size:1.2rem; cursor:pointer; padding:8px; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; transition: all 0.3s;"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" style="padding: 30px; background: url('parchment_light.png'); background-blend-mode: overlay;">
+          <!-- منطقة اللعبة الرئيسية -->
+          <div id="gameMainArea" style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="game-stats" style="display: flex; justify-content: space-between; align-items: center; color: var(--text-main); font-family: 'Tajawal'; background: var(--bg-paper); padding: 12px 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: var(--outset-shadow);">
+              <div style="font-size: 1.1rem; font-weight: bold;">رقم السؤال: <span id="gameRoundNum" style="color: var(--secondary); font-size: 1.4rem;">١</span> / ١٠</div>
+              <div style="font-size: 1.1rem; font-weight: bold;">مجموع النقاط: <span id="gameScore" style="color: #2e7d32; font-size: 1.4rem;">٠</span></div>
+            </div>
+            
+            <div class="progress-container" style="height: 10px; background: #ddd; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,0,0,0.1);">
+              <div id="gameProgressBar" style="width: 0%; height: 100%; background: var(--gold-gradient); transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);"></div>
+            </div>
+
+            <div class="question-card" style="background: var(--bg-paper); padding: 40px 30px; border-radius: 15px; border: 1px solid var(--border); text-align: center; box-shadow: var(--inset-shadow); position: relative; overflow: hidden;">
+              <div style="position: absolute; top: -20px; right: -20px; font-size: 8rem; color: rgba(212, 175, 55, 0.05); transform: rotate(-15deg); pointer-events: none;"><i class="fas fa-quran"></i></div>
+              <div id="gameAyahText" style="font-family: 'Amiri'; font-size: 2rem; line-height: 1.7; color: var(--text-main); margin-bottom: 15px; position: relative; z-index: 1; font-weight: bold;">...</div>
+              <div id="gameAyahRef" style="font-family: 'Tajawal'; color: var(--secondary); font-size: 1rem; position: relative; z-index: 1; font-weight: bold;"></div>
+            </div>
+
+            <div id="gameOptionsContainer" class="game-options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <!-- الأزرار تضاف برمجياً -->
+            </div>
+
+            <div style="text-align: center; margin-top: 10px;">
+                <button onclick="confirmExitGame()" class="islamic-btn danger" style="padding: 12px 40px; border-radius: 30px; font-size: 1rem; margin: 0 auto;"><i class="fas fa-sign-out-alt"></i> خروج من الاختبار</button>
+            </div>
+          </div>
+
+          <!-- شاشة النتيجة النهائية -->
+          <div id="gameResultScreen" style="display: none; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 10px;">
+            <div class="result-icon" style="font-size: 5rem; color: var(--primary); filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));"><i class="fas fa-award"></i></div>
+            <h2 style="font-size: 2.2rem; color: var(--text-main); font-family: 'Mirza';">انتهى الاختبار</h2>
+            <div style="background: var(--bg-paper); padding: 20px 40px; border-radius: 20px; border: 2px solid var(--primary); box-shadow: var(--outset-shadow);">
+              <div style="font-size: 1.2rem; color: var(--text-light); margin-bottom: 5px;">نتيجتك النهائية</div>
+              <div id="finalScoreText" style="font-size: 3.5rem; font-weight: bold; color: var(--secondary);">٠ / ١٠٠</div>
+            </div>
+            <p id="resultMessage" style="font-family: 'Tajawal'; font-size: 1.2rem; color: var(--text-main); line-height: 1.6; max-width: 400px;"></p>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+              <button onclick="startKnowledgeGame()" class="nav-btn" style="background: var(--gold-gradient); color: #000; padding: 12px 35px; border-radius: 25px; font-weight: bold; border: 1px solid var(--primary); box-shadow: 0 4px 15px rgba(212,175,55,0.4);">تحدي جديد</button>
+              <button onclick="closeModal('quranGameModal')" class="nav-btn" style="background: var(--bg-body); color: var(--text-main); padding: 12px 35px; border-radius: 25px; border: 1px solid var(--border);">إغلاق</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      </div>
+      </div>
+    </div>
+    <div class="modal-overlay" id="resourceModal" onclick="if(event.target === this) closeModal('resourceModal')">
+        <div class="modal-box">
+            <div class="modal-header" id="resModalTitleContainer" style="cursor:default;"></div>
+            <div class="modal-body">
+                <div class="resource-grid" id="resModalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay note-modal" id="noteModal" onclick="if(event.target === this) closeModal('noteModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="noteModalTitle">ملاحظة على الآية</h3>
+                <button onclick="closeModal('noteModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="existingNote" class="note-display"
+                    style="display:none; margin-bottom:15px; font-family:'Amiri'; color:var(--text-main); font-size:1.1rem; box-shadow:var(--inset-shadow); background:var(--bg-body); padding:15px; border-radius:12px;">
+                </div>
+                <textarea id="noteText" placeholder="اكتب ملاحظتك أو تأملك حول هذه الآية..."
+                    style="width:100%; height:120px; padding:15px; font-family:'Tajawal'; border-radius:12px; border:none; box-shadow:var(--inset-shadow); background:var(--bg-body); font-size:1rem;"></textarea>
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button onclick="saveNote()" class="btn-3d"
+                        style="flex:1; padding:12px; border-radius:12px; font-weight:bold; cursor:pointer; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                            class="fas fa-save" style="margin-left:8px;"></i> حفظ</button>
+                    <button onclick="deleteNote()" id="deleteNoteBtn" class="btn-3d"
+                        style="padding:12px; color:#e53935; border-radius:12px; font-weight:bold; cursor:pointer; display:none; background:var(--metallic-gradient); border:none; box-shadow:var(--button-shadow);"><i
+                            class="fas fa-trash" style="margin-left:8px;"></i> حذف</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay lists-modal" id="notesListModal"
+        onclick="if(event.target === this) closeModal('notesListModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-sticky-note"></i> ملاحظاتي</h3>
+                <button onclick="closeModal('notesListModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body" id="notesListBody"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay lists-modal" id="bookmarksListModal"
+        onclick="if(event.target === this) closeModal('bookmarksListModal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-bookmark"></i> علاماتي المرجعية</h3>
+                <button onclick="closeModal('bookmarksListModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body" id="bookmarksListBody"></div>
+        </div>
+    </div>
+
+
+    <div class="modal-overlay" id="aboutModal" onclick="if(event.target === this) closeModal('aboutModal')">
+        <div class="modal-box about-modal-box">
+            <div class="modal-header">
+                <h3>حول البرنامج والمصادر</h3>
+                <button onclick="closeModal('aboutModal')"
+                    style="background:none;border:none;color:inherit;font-size:1.5rem;cursor:pointer; padding:0 10px;">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px; text-align:center;">
+                <div style="margin-bottom: 15px;">
+                    <img src="icon.png" alt="المصحف الشامل مع الترجمة والمعاني"
+                        style="width: 100px; height: 100px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));">
+                    <h2 class="engraved-text" style="font-family:'Mirza',cursive; font-size: 2rem; margin: 10px 0;">
+                        المصحف الشامل مع الترجمة والمعاني 2026</h2>
+                    <p style="color:var(--text-light); font-size: 1rem; font-family:'Tajawal'; margin: 0;">الإصدار
+                        الشامل والمطور</p>
+                </div>
+
+                <style>
+                    .dev-flip-card {
+                        margin: 10px auto;
+                        max-width: 500px;
+                        height: 150px;
+                        perspective: 1000px;
+                        cursor: pointer;
+                        transition: transform 0.3s;
+                    }
+
+                    .dev-flip-card:hover {
+                        transform: scale(1.02);
+                    }
+
+                    .dev-flip-card.flipped .dev-flip-card-inner {
+                        transform: rotateY(180deg);
+                    }
+
+                    .dev-flip-card-inner {
+                        position: relative;
+                        width: 100%;
+                        height: 100%;
+                        text-align: center;
+                        transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+                        transform-style: preserve-3d;
+                        animation: flipForward 4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+                    }
+
+                    @keyframes flipForward {
+                        0% { transform: rotateY(0deg); }
+                        40% { transform: rotateY(180deg); }
+                        50% { transform: rotateY(180deg); }
+                        90% { transform: rotateY(360deg); }
+                        100% { transform: rotateY(360deg); }
+                    }
+
+                    .about-modal-box {
+                        position: relative;
+                        overflow: hidden;
+                    }
+                    .about-modal-box::before {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        background: url('./ssr.png') center/cover no-repeat;
+                        opacity: 0.15;
+                        z-index: -1;
+                        animation: pulseHeart 4s ease-in-out infinite;
+                    }
+
+                    @keyframes pulseHeart {
+                        0% { transform: scale(1); opacity: 0.1; }
+                        10% { transform: scale(1.03); opacity: 0.18; }
+                        20% { transform: scale(1); opacity: 0.12; }
+                        30% { transform: scale(1.06); opacity: 0.22; }
+                        50% { transform: scale(1); opacity: 0.1; }
+                        100% { transform: scale(1); opacity: 0.1; }
+                    }
+
+                    .dev-flip-card-front,
+                    .dev-flip-card-back {
+                        position: absolute;
+                        width: 100%;
+                        height: 100%;
+                        backface-visibility: hidden;
+                        background: var(--bg-paper);
+                        border-radius: 16px;
+                        box-shadow: var(--outset-shadow);
+                        border: 1px solid rgba(255, 255, 255, 0.3);
+                        box-sizing: border-box;
+                    }
+
+                    .dev-flip-card-front {
+                        padding: 20px;
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        align-items: center;
+                    }
+
+                    .dev-flip-card-back {
+                        transform: rotateY(180deg);
+                        overflow: hidden;
+                    }
+                </style>
+                <div class="dev-flip-card">
+                    <div class="dev-flip-card-inner">
+                        <div class="dev-flip-card-front">
+                            <h3
+                                style="font-family:'Mirza',cursive; color:var(--text-main); font-size: 1.1rem; margin:0;">
+                                تطوير وبرمجة</h3>
+                            <h1 class="engraved-text"
+                                style="font-family:'Mirza',cursive; font-size:1.8rem; margin: 5px 0;">سعد سليمان الحجيلي
+                            </h1>
+                            <p style="color:var(--text-light); font-size: 0.85rem; margin:0;">تم بناء هذا المشروع لخدمة
+                                كتاب الله وتيسير قراءته وتدبره.</p>
+                        </div>
+                        <div class="dev-flip-card-back">
+                            <div
+                                style="position:absolute; top:0; left:0; right:0; bottom:0; background: url('./ssr.png') center/cover; opacity: 0.2; filter: blur(2px);">
+                            </div>
+                            <div
+                                style="position:relative; z-index:1; height:100%; display:flex; align-items:center; justify-content:center; padding:10px;">
+                                <img src="./ssr.png"
+                                    style="max-height:100%; max-width:100%; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); object-fit: contain;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top:20px; color:var(--primary); font-family:'Tajawal'; text-align:right;">مصادر
+                    التقنيات والبيانات المعتمدة:</h3>
+                <div style="box-shadow:var(--inset-shadow); border-radius:12px; overflow:hidden; margin-top:10px;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.9rem; text-align:right;">
+                        <thead>
+                            <tr style="background:var(--metallic-gradient); color:var(--primary);">
+                                <th style="padding:12px; border-bottom:2px groove var(--border);">الخدمة</th>
+                                <th style="padding:12px; border-bottom:2px groove var(--border);">المصدر / الرابط</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); font-weight:bold;">
+                                    النص القرآني ومعلومات الأجزاء</td>
+                                <td
+                                    style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); direction:ltr; color:var(--text-light);">
+                                    محلي (مجمع الملك فهد)</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); font-weight:bold;">
+                                    البحث والتفسير</td>
+                                <td
+                                    style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); direction:ltr; color:var(--text-light);">
+                                    بيانات مدمجة (محلي)</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); font-weight:bold;">
+                                    التلاوات الصوتية</td>
+                                <td
+                                    style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.05); direction:ltr; color:var(--text-light);">
+                                    EveryAyah.com (يتطلب إنترنت)</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:12px; font-weight:bold;">مواقيت الصلاة</td>
+                                <td style="padding:12px; direction:ltr; color:var(--text-light);">Aladhan API / محلي
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="data/quran_all.js"></script>
+    <script src="data/translation_en.js"></script>
+    <script src="data.js"></script>
+    <script src="data/explanations_ar_muyassar.js"></script>
+    <script src="data/explanations_ar_jalalayn.js"></script>
+    <script src="script.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('Service Worker registered.'))
+                    .catch(err => console.log('Service Worker registration failed: ', err));
+            });
+        }
+        // فرض إعدادات نسخة الكمبيوتر (ويندوز)
+        localStorage.setItem('quranGlobalSettings', JSON.stringify({
+            ...JSON.parse(localStorage.getItem('quranGlobalSettings') || '{}'),
+
+            rightPinned: true,
+            leftPinned: true,
+            expanded: false
+        }));
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('pc-only-version');
+
+        });
+    </script>
+</body>
+
+</html>

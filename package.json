@@ -1,0 +1,73 @@
+{
+  "name": "quran-pc-2026",
+  "version": "1.0.0",
+  "description": "نسخة الكمبيوتر من المصحف الذهبي 2026",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "author": "Saad Al-Hejaili <saad@example.com>",
+  "homepage": "https://github.com/saad/quran-2026",
+  "license": "MIT",
+  "build": {
+    "appId": "com.saad.quran2026",
+    "productName": "المصحف الشامل 2026",
+    "copyright": "Copyright © 2026 Saad Al-Hejaili",
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ],
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "Index.html",
+      "main.js",
+      "preload.js",
+      "script.js",
+      "style.css",
+      "widgets.html",
+      "splash.html",
+      "data.js",
+      "fonts.css",
+      "theme.css",
+      "icon.png",
+      "ssr.png",
+      "splash.png",
+      "assets/**/*",
+      "data/**/*",
+      "fonts/**/*",
+      "js/**/*"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Education",
+      "maintainer": "Saad Al-Hejaili <saad@example.com>",
+      "icon": "icon.png"
+    },
+    "deb": {
+      "priority": "optional",
+      "afterInstall": null
+    },
+    "rpm": {
+      "category": "Education"
+    }
+  },
+  "devDependencies": {
+    "electron": "^25.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}
+

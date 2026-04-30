@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;500;700&family=Orbitron:wght@400;700&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 12px;
+            overflow: hidden;
+            background: transparent;
+            font-family: 'Tajawal', sans-serif;
+            color: #D4AF37;
+            user-select: none;
+            transition: color 0.3s ease;
+        }
+        .widget-container {
+            background: rgba(15, 15, 15, 0.4);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1.5px solid rgba(212, 175, 55, 0.4);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: none !important;
+            -webkit-app-region: drag;
+            animation: slideIn 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            cursor: pointer;
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        .widget-container.locked {
+            -webkit-app-region: no-drag !important;
+        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .widget-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .widget-title { 
+            font-weight: 700; 
+            font-size: 1rem; 
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .widget-content { 
+            flex: 1;
+            font-size: 0.9rem; 
+            -webkit-app-region: no-drag; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .info-row { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 8px; 
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        .info-row.next-prayer {
+            border-bottom: 2px solid #D4AF37 !important; /* تمييز بخط سفلي كما طلب المستخدم */
+            background: rgba(212, 175, 55, 0.1);
+            position: relative;
+        }
+        .remaining-text {
+            font-size: 0.65rem;
+            opacity: 0.8;
+            margin: 0 5px;
+            font-weight: 300;
+        }
+        
+        .info-row:hover { background: rgba(255,255,255,0.1); }
+        .info-row span:first-child { font-weight: 500; }
+        .time { font-family: 'Orbitron'; color: inherit; font-weight: 700; font-size: 0.95rem; }
+        
+        .calendar-box {
+            text-align: center;
+        }
+        .cal-header { font-weight: bold; margin-bottom: 10px; font-size: 0.9rem; }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            font-size: 0.75rem;
+            text-align: center;
+        }
+        .cal-grid div { padding: 4px 0; border-radius: 4px; }
+        .cal-day.today { background: #D4AF37; color: #000 !important; font-weight: bold; }
+        .cal-day.has-event { color: #FFD700; border-bottom: 1.5px solid #FFD700; cursor: help; position: relative; }
+        .cal-day.has-appt::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 3px;
+            height: 3px;
+            background: #FFD700;
+            border-radius: 50%;
+        }
+
+        .controls { 
+            position: absolute; 
+            top: -5px; 
+            left: 5px; 
+            display: flex; 
+            gap: 8px; 
+            -webkit-app-region: no-drag;
+            z-index: 10;
+            opacity: 0; /* مخفي افتراضياً */
+            transition: opacity 0.3s ease;
+        }
+        .widget-container:hover .controls {
+            opacity: 0.5; /* يظهر باهت عند تمرير الفأرة على الويدجت */
+        }
+        .controls:hover {
+            opacity: 1 !important; /* يظهر بوضوح عند تمرير الفأرة فوق الأزرار نفسها */
+        }
+
+        .c-btn { 
+            background: rgba(0,0,0,0.2); 
+            border: 1px solid rgba(212,175,55,0.2); 
+            color: inherit; 
+            cursor: pointer; 
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem; 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .c-btn:hover { background: #D4AF37; color: #000; transform: translateY(-2px); border-color: transparent; }
+        .c-btn.active { color: #FFD700; background: rgba(212,175,55,0.15); border-color: #D4AF37; }
+        #pinBtn.active i { transform: rotate(45deg); display: inline-block; } /* ميلان الدبوس عند التفعيل */
+        .close-btn:hover { background: #ff4444; color: white; border-color: transparent; }
+
+        .alarm-indicator {
+            margin-top: 10px;
+            padding: 6px;
+            background: rgba(255, 68, 68, 0.15);
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            border-radius: 10px;
+            color: #ff6666;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+        @keyframes glow-prayer {
+            0% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.2); border-color: rgba(212, 175, 55, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(212, 175, 55, 0.6); border-color: rgba(212, 175, 55, 0.8); }
+            100% { box-shadow: 0 0 5px rgba(212, 175, 55, 0.2); border-color: rgba(212, 175, 55, 0.3); }
+        }
+        .info-row.next-prayer {
+            border: 1px solid #D4AF37 !important;
+            background: rgba(212, 175, 55, 0.15) !important;
+            animation: glow-prayer 2s infinite ease-in-out !important;
+        }
+        @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+        
+        /* ضمان تغيير لون الأرقام والنصوص معاً */
+        .time, .hijri-main, .hijri-sub, .cal-grid, .widget-title, .remaining-text { color: inherit !important; }
+
+        /* شريط التمرير في الجهة اليمنى */
+        .widget-content {
+            overflow-y: auto;
+            overflow-x: hidden;
+            direction: ltr; /* لقلب شريط التمرير لليمين */
+            padding-right: 5px;
+        }
+        .widget-content > * {
+            direction: rtl; /* لإعادة النص للوضع الصحيح */
+        }
+
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.5); border-radius: 10px; }
+
+        /* تطبيق مؤشر الماوس المخصص */
+        /* تصميم القائمة المنسدلة الإسلامية للويدجت */
+        .islamic-dropdown {
+            position: fixed;
+            background: #1a1a1a;
+            border: 1px solid #D4AF37;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 200px;
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+            animation: menuFadeIn 0.3s ease;
+            -webkit-app-region: no-drag;
+        }
+        @keyframes menuFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        
+        .dropdown-header {
+            background: linear-gradient(135deg, #D4AF37 0%, #B8860B 100%);
+            color: #000;
+            padding: 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+        }
+        
+        .dropdown-item {
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: #e0e0e0;
+        }
+        
+        .dropdown-item i { width: 16px; color: #D4AF37; }
+        .dropdown-item:hover { background: rgba(212, 175, 55, 0.15); color: #D4AF37; }
+        
+        .dropdown-divider { height: 1px; background: rgba(212, 175, 55, 0.2); margin: 5px 0; }
+        
+        .dropdown-item.danger:hover { background: rgba(255, 68, 68, 0.15); color: #ff6666; }
+        .dropdown-item.danger i { color: #ff6666; }
+        
+        .dropdown-item.quit:hover { background: #e53935; color: #fff; }
+        .dropdown-item.quit:hover i { color: #fff; }
+
+        body, button, i, span, div {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath fill='%23D4AF37' stroke='%23fff' stroke-width='1.5' d='M16 2 L6 26 L16 21 L26 26 Z'/%3E%3C/svg%3E") 16 2, auto !important;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body onclick="toggleColor()">
+    <div class="widget-container" id="mainContainer" oncontextmenu="showContextMenu(event)">
+        <div class="controls">
+            <button id="pinBtn" class="c-btn active" onclick="togglePin(event)" title="تثبيت في المقدمة"><i class="fas fa-thumbtack"></i></button>
+            <button id="lockBtn" class="c-btn" onclick="toggleLock(event)" title="قفل الحركة"><i class="fas fa-lock-open"></i></button>
+            <button class="c-btn close-btn" onclick="closeWidget(event)" title="إخفاء الويدجت"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="widget-header">
+            <div class="widget-title" id="widgetTitle">جاري المزامنة...</div>
+        </div>
+        <div class="widget-content" id="widgetContent">
+            <div style="text-align:center; opacity:0.6;"><i class="fas fa-spinner fa-spin fa-2x"></i></div>
+        </div>
+    </div>
+
+    <!-- القائمة المنسدلة الإسلامية للويدجت -->
+    <div id="customContextMenu" class="islamic-dropdown">
+        <div class="dropdown-header">
+            <i class="fas fa-mosque"></i>
+            <span>خيارات المصحف</span>
+        </div>
+        <div class="dropdown-item" onclick="openMainApp()">
+            <i class="fas fa-external-link-alt"></i>
+            <span>فتح المصحف الشامل</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item" onclick="togglePinFromMenu()">
+            <i class="fas fa-thumbtack" id="menuPinIcon"></i>
+            <span id="menuPinText">إلغاء التثبيت</span>
+        </div>
+        <div class="dropdown-item" onclick="toggleLockFromMenu()">
+            <i class="fas fa-lock" id="menuLockIcon"></i>
+            <span id="menuLockText">قفل الحركة</span>
+        </div>
+        <div class="dropdown-item" onclick="toggleColor()">
+            <i class="fas fa-palette"></i>
+            <span>تغيير اللون</span>
+        </div>
+        <div class="dropdown-divider"></div>
+        <div class="dropdown-item danger" onclick="closeWidgetFromMenu()">
+            <i class="fas fa-times-circle"></i>
+            <span>إخفاء الويدجت</span>
+        </div>
+        <div class="dropdown-item quit" onclick="quitAppFromMenu()">
+            <i class="fas fa-power-off"></i>
+            <span>خروج نهائي</span>
+        </div>
+    </div>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const side = urlParams.get('side');
+        let isPinned = urlParams.get('pin') === 'true';
+        let colorIndex = parseInt(urlParams.get('color')) || 0;
+        
+        const colors = ['#D4AF37', '#FFFFFF', '#00FF00', '#00FFFF', '#FFD700', '#FF8A65', '#BA68C8'];
+
+        function applySettings() {
+            document.body.style.color = colors[colorIndex];
+            document.getElementById('pinBtn').classList.toggle('active', isPinned);
+        }
+        applySettings();
+
+        function toggleColor() {
+            if (isLocked) return; // عند تثبيت القفل لا تتغير الألوان
+            colorIndex = (colorIndex + 1) % colors.length;
+            document.body.style.color = colors[colorIndex];
+            if(window.electronAPI) window.electronAPI.saveWidgetColor(side, colorIndex);
+        }
+
+        function togglePin(e) {
+            e.stopPropagation();
+            isPinned = !isPinned;
+            document.getElementById('pinBtn').classList.toggle('active', isPinned);
+            if(window.electronAPI) window.electronAPI.setAlwaysOnTop(side, isPinned);
+        }
+
+        let isLocked = false;
+        function toggleLock(e) {
+            e.stopPropagation();
+            isLocked = !isLocked;
+            const container = document.getElementById('mainContainer');
+            const btn = document.getElementById('lockBtn');
+            container.classList.toggle('locked', isLocked);
+            btn.innerHTML = isLocked ? '<i class="fas fa-lock"></i>' : '<i class="fas fa-lock-open"></i>';
+            btn.classList.toggle('active', isLocked);
+            btn.title = isLocked ? 'إلغاء قفل الحركة' : 'قفل الحركة';
+        }
+
+        function closeWidget(e) {
+            if(e) e.stopPropagation();
+            if(window.electronAPI) window.electronAPI.toggleWidget(side, false);
+        }
+
+        // منطق القائمة المنسدلة المخصصة
+        const contextMenu = document.getElementById('customContextMenu');
+
+        function showContextMenu(e) {
+            e.preventDefault();
+            const { clientX: x, clientY: y } = e;
+            
+            // تحديث النصوص في القائمة
+            document.getElementById('menuPinText').innerText = isPinned ? 'إلغاء التثبيت' : 'تثبيت في المقدمة';
+            document.getElementById('menuPinIcon').className = isPinned ? 'fas fa-thumbtack active' : 'fas fa-thumbtack';
+            document.getElementById('menuLockText').innerText = isLocked ? 'إلغاء قفل الحركة' : 'قفل الحركة';
+            document.getElementById('menuLockIcon').className = isLocked ? 'fas fa-lock' : 'fas fa-lock-open';
+
+            contextMenu.style.display = 'block';
+            
+            // التأكد من عدم خروج القائمة عن حدود النافذة
+            const menuWidth = contextMenu.offsetWidth;
+            const menuHeight = contextMenu.offsetHeight;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            let posX = x;
+            let posY = y;
+
+            if (x + menuWidth > windowWidth) posX = x - menuWidth;
+            if (y + menuHeight > windowHeight) posY = y - menuHeight;
+
+            contextMenu.style.left = posX + 'px';
+            contextMenu.style.top = posY + 'px';
+        }
+
+        // إخفاء القائمة عند النقر في أي مكان
+        window.addEventListener('click', () => {
+            contextMenu.style.display = 'none';
+        });
+
+        function openMainApp() {
+            if(window.electronAPI) {
+                // استدعاء أي وظيفة تفتح النافذة الرئيسية، هنا سنحاكي ضغطة tray
+                window.electronAPI.minimizeToTray(); // سيقوم الـ main.js بإظهار النافذة إذا تم استدعاؤه بشكل صحيح أو سنحتاج IPC جديد
+                // الأفضل استدعاء IPC مخصص
+                window.electronAPI.requestWidgetData('open-main'); // سنعدل main.js لاستقبال هذا
+            }
+        }
+
+        function togglePinFromMenu() {
+            togglePin({ stopPropagation: () => {} });
+        }
+
+        function toggleLockFromMenu() {
+            toggleLock({ stopPropagation: () => {} });
+        }
+
+        function closeWidgetFromMenu() {
+            closeWidget();
+        }
+
+        function quitAppFromMenu() {
+            if(window.electronAPI) window.electronAPI.close(); // هذا سيقوم بتشغيل حوار الخروج في النافذة الرئيسية
+        }
+
+        if(window.electronAPI) {
+            window.electronAPI.onWidgetUpdate((data) => {
+                const title = document.getElementById('widgetTitle');
+                const content = document.getElementById('widgetContent');
+                
+                if(side === 'right') {
+                    title.innerHTML = `<i class="fas fa-clock" style="margin-left:8px;"></i> مواقيت الصلاة`;
+                    let html = "";
+                    const prayers = [
+                        {k:'Fajr', n:'الفجر'}, {k:'Sunrise', n:'الشروق'}, {k:'Dhuhr', n:'الظهر'},
+                        {k:'Asr', n:'العصر'}, {k:'Maghrib', n:'المغرب'}, {k:'Isha', n:'العشاء'}
+                    ];
+                    prayers.forEach(p => {
+                        const isNext = data.nextPrayer && data.nextPrayer.key === p.k;
+                        html += `
+                            <div class="info-row ${isNext ? 'next-prayer' : ''}">
+                                <span>${p.n}</span>
+                                ${isNext ? `<span class="remaining-text">باقي: ${data.nextPrayer.remaining}</span>` : ''}
+                                <span class="time">${data.prayers[p.k]}</span>
+                            </div>`;
+                    });
+                    content.innerHTML = html;
+                } else {
+                    title.innerHTML = `<i class="fas fa-calendar-alt" style="margin-left:8px;"></i> ${data.calMonth} ${data.calYear}`;
+                    
+                    let daysHtml = "";
+                    data.days.forEach(d => {
+                        daysHtml += `<div class="cal-day ${d.today ? 'today' : ''} ${d.hasEvent ? 'has-event' : ''} ${d.hasAppt ? 'has-appt' : ''}" title="${d.title}">${d.num}</div>`;
+                    });
+
+                    content.innerHTML = `
+                        <div class="calendar-box">
+                            <div class="cal-grid" style="font-weight:bold; margin-bottom:5px; border-bottom:1px solid rgba(212,175,55,0.2);">
+                                <div>س</div><div>ح</div><div>ن</div><div>ث</div><div>ر</div><div>خ</div><div>ج</div>
+                            </div>
+                            <div class="cal-grid">${daysHtml}</div>
+                            <div style="margin-top:12px; font-size:0.85rem; border-top:1px solid rgba(212,175,55,0.2); padding-top:8px;">
+                                <div style="font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+                                    <span>${data.hijriNumeric} هـ</span>
+                                    <span style="font-size:0.75rem; opacity:0.8;">${data.gregNumeric} م</span>
+                                </div>
+                            </div>
+                            ${data.nextAppointment ? `
+                                <div style="margin-top:10px; padding:8px; background:rgba(212,175,55,0.05); border-radius:10px; border:1px solid rgba(212,175,55,0.1); text-align:right;">
+                                    <div style="font-size:0.65rem; opacity:0.7; margin-bottom:3px;"><i class="fas fa-bell"></i> المنبه القادم:</div>
+                                    <div style="font-size:0.8rem; font-weight:bold; display:flex; justify-content:space-between;">
+                                        <span>${data.nextAppointment.desc}</span>
+                                        <span class="time" style="font-size:0.75rem;">${data.nextAppointment.time}</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        ${data.alarm ? `<div class="alarm-indicator"><i class="fas fa-bell"></i> تنبيه نشط الآن!</div>` : ''}
+                    `;
+                }
+            });
+
+            setInterval(() => window.electronAPI.requestWidgetData(side), 3000);
+            window.electronAPI.requestWidgetData(side);
+        }
+    </script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Name=المصحف الشامل 2026
+Name[ar]=المصحف الشامل 2026
+GenericName=Quran Desktop Application
+GenericName[ar]=برنامج المصحف الشامل للكمبيوتر
+Comment=A comprehensive Quran application for Linux
+Comment[ar]=برنامج شامل للقرآن الكريم وعلومه على نظام لينكس
+Exec=quran-pc-2026 %U
+Icon=com.saad.quran2026
+Terminal=false
+Type=Application
+Categories=Education;X-Islamic;
+MimeType=x-scheme-handler/quran;
+Keywords=Quran;Islam;Religion;Arabic;
+StartupWMClass=المصحف الشامل 2026

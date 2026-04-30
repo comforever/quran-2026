@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.saad.quran2026</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>المصحف الشامل 2026</name>
+  <summary>برنامج شامل للقرآن الكريم وعلومه</summary>
+  <description>
+    <p>
+      المصحف الشامل 2026 هو تطبيق متطور للقرآن الكريم مصمم خصيصاً لأنظمة لينكس. يوفر تجربة قراءة متميزة مع ميزات متعددة تشمل:
+    </p>
+    <ul>
+      <li>قراءة القرآن الكريم برسم المصحف العثماني.</li>
+      <li>البحث السريع والدقيق في الآيات والسور.</li>
+      <li>واجهة مستخدم حديثة وسهلة الاستخدام تدعم الوضع الليلي.</li>
+      <li>إمكانية الوصول السريع إلى الأجزاء والأحزاب.</li>
+      <li>دعم كامل للغة العربية وتوافق تام مع بيئة سطح المكتب KDE.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">com.saad.quran2026.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/saad/quran-2026/main/ssr.png</image>
+      <caption>الواجهة الرئيسية للمصحف الشامل</caption>
+    </screenshot>
+  </screenshots>
+  <url type="homepage">https://github.com/saad/quran-2026</url>
+  <developer_name>Saad Al-Hejaili</developer_name>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <binary>quran-pc-2026</binary>
+  </provides>
+</component>
