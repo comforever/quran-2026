@@ -24,10 +24,3 @@
       <caption>الواجهة الرئيسية للمصحف الشامل</caption>
     </screenshot>
   </screenshots>
-  <url type="homepage">https://github.com/saad/quran-2026</url>
-  <developer_name>Saad Al-Hejaili</developer_name>
-  <content_rating type="oars-1.1" />
-  <provides>
-    <binary>quran-pc-2026</binary>
-  </provides>
-</component>

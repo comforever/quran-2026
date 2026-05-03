@@ -1,20 +1,10 @@
 {
-  "app-id": "com.saad.quran2026",
-  "runtime": "org.freedesktop.Platform",
-  "runtime-version": "22.08",
-  "sdk": "org.freedesktop.Sdk",
-  "base": "org.electronjs.Electron2.BaseApp",
-  "base-version": "22.08",
-  "command": "quran-pc-2026",
   "separate-locales": false,
   "finish-args": [
     "--share=ipc",
     "--socket=x11",
     "--socket=wayland",
     "--device=dri",
-    "--share=network",
-    "--filesystem=xdg-documents:ro"
-  ],
   "modules": [
     {
       "name": "quran-pc-2026",
