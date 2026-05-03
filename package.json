@@ -3,15 +3,19 @@
   "version": "1.0.0",
   "description": "نسخة الكمبيوتر من المصحف الذهبي 2026",
   "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/comforever/quran-2026.git"
+  },
   "scripts": {
     "start": "electron .",
     "build": "electron-builder"
   },
   "author": "Saad Al-Hejaili <saad@example.com>",
-  "homepage": "https://github.com/saad/quran-2026",
+  "homepage": "https://github.com/comforever/quran-2026",
   "license": "MIT",
   "build": {
-    "appId": "com.saad.quran2026",
+    "appId": "com.comforever.quran2026",
     "productName": "المصحف الشامل 2026",
     "copyright": "Copyright © 2026 Saad Al-Hejaili",
     "win": {

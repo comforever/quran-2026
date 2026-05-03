@@ -1,0 +1,62 @@
+{
+  "app-id": "com.comforever.quran2026",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "23.08",
+  "sdk": "org.freedesktop.Sdk",
+  "base": "org.electronjs.Electron2.BaseApp",
+  "base-version": "23.08",
+  "command": "quran-pc-2026",
+  "separate-locales": false,
+  "finish-args": [
+    "--share=ipc",
+    "--socket=x11",
+    "--socket=wayland",
+    "--device=dri",
+    "--share=network",
+    "--filesystem=xdg-documents:ro",
+    "--socket=pulseaudio",
+    "--talk-name=org.freedesktop.Notifications"
+  ],
+  "modules": [
+    {
+      "name": "quran-pc-2026",
+      "buildsystem": "simple",
+      "build-commands": [
+        "npm install",
+        "npm run build -- --linux --dir",
+        "cp -r dist/linux-unpacked /app/lib/quran-pc-2026",
+        "ln -s /app/lib/quran-pc-2026/quran-pc-2026 /app/bin/quran-pc-2026"
+      ],
+      "sources": [
+        {
+          "type": "git",
+          "url": "https://github.com/comforever/quran-2026.git",
+          "branch": "main"
+        }
+      ]
+    },
+    {
+      "name": "metadata",
+      "buildsystem": "simple",
+      "build-commands": [
+        "install -Dm644 com.comforever.quran2026.desktop /app/share/applications/com.comforever.quran2026.desktop",
+        "install -Dm644 com.comforever.quran2026.metainfo.xml /app/share/metainfo/com.comforever.quran2026.metainfo.xml",
+        "install -Dm644 icon.png /app/share/icons/hicolor/1024x1024/apps/com.comforever.quran2026.png"
+      ],
+      "sources": [
+        {
+          "type": "file",
+          "path": "com.comforever.quran2026.desktop"
+        },
+        {
+          "type": "file",
+          "path": "com.comforever.quran2026.metainfo.xml"
+        },
+        {
+          "type": "file",
+          "path": "icon.png"
+        }
+      ]
+    }
+  ]
+}

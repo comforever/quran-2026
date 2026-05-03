@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.saad.quran2026</id>
+  <id>com.comforever.quran2026</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <name>المصحف الشامل 2026</name>
@@ -17,10 +17,26 @@
       <li>دعم كامل للغة العربية وتوافق تام مع بيئة سطح المكتب KDE.</li>
     </ul>
   </description>
-  <launchable type="desktop-id">com.saad.quran2026.desktop</launchable>
+  <launchable type="desktop-id">com.comforever.quran2026.desktop</launchable>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/saad/quran-2026/main/ssr.png</image>
+      <image>https://raw.githubusercontent.com/comforever/quran-2026/main/ssr.png</image>
       <caption>الواجهة الرئيسية للمصحف الشامل</caption>
     </screenshot>
   </screenshots>
+  <url type="homepage">https://github.com/comforever/quran-2026</url>
+  <url type="bugtracker">https://github.com/comforever/quran-2026/issues</url>
+  <url type="vcs-browser">https://github.com/comforever/quran-2026</url>
+  <developer_name>Saad Al-Hejaili</developer_name>
+  <releases>
+    <release version="1.0.0" date="2026-05-03">
+      <description>
+        <p>الإصدار الأول من المصحف الشامل 2026 لنظام لينكس.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1" />
+  <provides>
+    <binary>quran-pc-2026</binary>
+  </provides>
+</component>
